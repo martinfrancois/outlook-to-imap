@@ -154,7 +154,7 @@ class ImapDestinationTest {
 
     @Test
     void refusesToLogInWithoutTls() {
-        GreenMail plain = new GreenMail(ServerSetupTest.IMAP.dynamicPort());
+        GreenMail plain = new GreenMail(ServerSetupTest.IMAP.dynamicPort().startTlsEnabled(false));
         plain.start();
         try {
             plain.setUser("me@destination.test", FakeImap.USER, FakeImap.PASSWORD);
