@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Without this job a new Java LTS goes untested until someone edits the matrix, see docs/adr/0011-java-21-minimum-and-every-lts-tested.md
+  # Without this job a new Java LTS goes untested until someone edits the matrix, see docs/adr/0028-java-25-minimum.md
   # The committed list must start at maven.compiler.release; endoflife.date's reply can add versions but never drop one.
   lts:
     name: lts
@@ -27,7 +27,7 @@ jobs:
       - name: List current Java LTS versions
         id: pick
         run: |
-          committed='["21","25"]'
+          committed='["25"]'
           site=$(curl -fsS --max-time 20 https://endoflife.date/api/eclipse-temurin.json \
             | jq -c --argjson committed "$committed" '($committed | map(tonumber) | min) as $floor
                 | [.[] | select(.lts != false) | .cycle | tostring | select(test("^[0-9]+$"))
@@ -37,7 +37,7 @@ jobs:
             echo "::warning::endoflife.date gave no usable answer, testing the committed list $committed only"
             site='[]'
           fi
-          # Every entry goes through tonumber, so "021" and "21" become one "21" and a committed
+          # Every entry goes through tonumber, so "025" and "25" become one "25" and a committed
           # version always survives.
           versions=$(jq -cn --argjson site "$site" --argjson committed "$committed" \
             '$site + $committed | map(tonumber) | unique | map(tostring)')
@@ -91,7 +91,7 @@ jobs:
         run: scripts/smoke-image.sh docker outlook-to-imap:ci
 
   # Without this job the status check "build" that the ruleset on main requires never reports, see docs/adr/0012-releases-with-release-please-after-a-live-check.md
-  # The matrix legs are named "test (Java 21)" and so on and change with every new LTS; this job carries their result, and the image check's.
+  # The matrix legs are named "test (Java 25)" and so on and change with every new LTS; this job carries their result, and the image check's.
   build:
     name: build
     runs-on: ubuntu-latest

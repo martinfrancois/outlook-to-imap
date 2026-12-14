@@ -8,6 +8,8 @@ informed: [Future maintainers and agents working on this repository]
 
 # Runs as a shaded jar and as a container image
 
+The jar now requires Java 25. See [ADR 0028](0028-java-25-minimum.md).
+
 ## Context and Problem Statement
 
 [junkEmailMover issue #66](https://github.com/martinfrancois/junkEmailMover/issues/66) asked for

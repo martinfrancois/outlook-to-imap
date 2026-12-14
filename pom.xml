@@ -10,7 +10,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- Raising it shuts out everyone who runs the jar on an older Java, see docs/adr/0011-java-21-minimum-and-every-lts-tested.md
+        <!-- Raising it shuts out everyone who runs the jar on an older Java, see docs/adr/0028-java-25-minimum.md
              The lowest entry of the committed list in ci.yml's lts job must change with it, or that matrix leg fails. -->
         <maven.compiler.release>25</maven.compiler.release>
         <main.class>ch.fmartin.outlooktoimap.Main</main.class>
