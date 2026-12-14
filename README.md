@@ -36,7 +36,7 @@ instead, and nothing is ever sent.
   account you add.
 - An IMAP server reachable over TLS (port 993) or STARTTLS (port 143), with a password or app
   password, see [Destinations](#destinations).
-- Docker or Podman, or Java 21 or newer to run the jar.
+- Docker or Podman, or Java 25 or newer to run the jar.
 
 ## Register an app
 
@@ -222,7 +222,7 @@ java -jar outlook-to-imap.jar --config config.yaml authorize hotmail
 java -jar outlook-to-imap.jar --config config.yaml run
 ```
 
-It needs Java 21 or newer. CI tests every Java LTS release from 21 up. The state directory defaults
+It needs Java 25 or newer. CI tests every Java LTS release from 25 up. The state directory defaults
 to `data` next to the configuration file.
 
 Run `umask 077` before you create the configuration, the password files or the state directory, as
@@ -627,10 +627,10 @@ fails the build.
 `scripts/smoke-image.sh docker` (or `podman`) builds the image and checks that it starts, answers
 `/health`, reports a missing login and stops cleanly. CI runs it too.
 
-CI tests every Java LTS from 21 upward, as listed by [endoflife.date](https://endoflife.date/eclipse-temurin)
+CI tests every Java LTS from 25 upward, as listed by [endoflife.date](https://endoflife.date/eclipse-temurin)
 at run time, so a new LTS is tested from its release day. The required check on `main` is the `build`
 job, which reports the result of all the others. Renovate proposes newer LTS versions for the
-release build's JDK and for the build and runtime images; raising the minimum of 21 waits for
+release build's JDK and for the build and runtime images; raising the minimum of 25 waits for
 approval on the Dependency Dashboard.
 
 Releases come from [release-please](https://github.com/googleapis/release-please): merging its pull

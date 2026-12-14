@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by [ADR 0028](0028-java-25-minimum.md)
 date: 2026-10-26
 decision-makers: [martinfrancois]
 consulted: [implementing coding agent]
@@ -7,6 +7,8 @@ informed: [Future maintainers and agents working on this repository]
 ---
 
 # Java 21 minimum, and CI tests every LTS from 21 up
+
+[ADR 0028](0028-java-25-minimum.md) raises the minimum to Java 25 and keeps the LTS policy.
 
 ## Context and Problem Statement
 
