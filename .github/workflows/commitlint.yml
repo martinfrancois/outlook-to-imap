@@ -44,8 +44,8 @@ jobs:
           cp commitlint.config.cjs "$COMMITLINT_HOME/commitlint.config.cjs"
           cp commitlint.message.config.cjs "$COMMITLINT_HOME/commitlint.message.config.cjs"
           pnpm --dir "$COMMITLINT_HOME" add --silent \
-            @commitlint/cli@21.0.1 \
-            @commitlint/config-conventional@21.0.1
+            @commitlint/cli@21.3.0 \
+            @commitlint/config-conventional@21.3.0
           {
             echo "COMMITLINT_BIN=$COMMITLINT_HOME/node_modules/.bin/commitlint"
             echo "COMMITLINT_TITLE_CONFIG=$COMMITLINT_HOME/commitlint.config.cjs"
