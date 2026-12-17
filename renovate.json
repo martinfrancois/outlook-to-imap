@@ -50,6 +50,19 @@
       "datasourceTemplate": "endoflife-date",
       "extractVersionTemplate": "^(?<version>\\d+)",
       "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": "pnpm and commitlint, installed by run steps in the commitlint workflow. This repository has no package.json, so no built-in manager reads these versions.",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/commitlint\\.yml$/"
+      ],
+      "matchStrings": [
+        "corepack prepare (?<depName>pnpm)@(?<currentValue>\\d+\\.\\d+\\.\\d+) --activate",
+        "(?<depName>@commitlint/(?:cli|config-conventional))@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "semver"
     }
   ],
   "packageRules": [
