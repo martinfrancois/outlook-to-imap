@@ -8,6 +8,9 @@ informed: [Future maintainers and agents working on this repository]
 
 # Dependency updates and transitive pins
 
+[ADR 0029](0029-apache-artifacts-wait-10-days.md) raises the wait to 10 days for Apache artifacts.
+Other routine updates still wait 7 days.
+
 ## Context and Problem Statement
 
 The service ships every runtime dependency inside its jar ([ADR 0002](0002-jar-and-container.md)),
