@@ -219,8 +219,8 @@ public final class ConfigLoader {
                     errors.add(at + " is empty");
                     continue;
                 }
-                require(at + ".source", f.source());
-                require(at + ".folder", f.folder());
+                requireFolderPath(at + ".source", f.source());
+                requireFolderPath(at + ".folder", f.folder());
                 if (f.source() != null && !sources.add(f.source().toLowerCase(Locale.ROOT))) {
                     errors.add(at + ".source " + f.source() + " is listed twice for this account");
                 }
@@ -236,6 +236,19 @@ public final class ConfigLoader {
         private void require(String where, String value) {
             if (value == null || value.isBlank()) {
                 errors.add(where + " is required");
+            }
+        }
+
+        private void requireFolderPath(String where, String value) {
+            require(where, value);
+            if (value == null || value.isBlank()) {
+                return;
+            }
+            for (String segment : value.split("/", -1)) {
+                if (segment.isBlank()) {
+                    errors.add(where + " must contain non-blank path segments separated by '/'");
+                    return;
+                }
             }
         }
 

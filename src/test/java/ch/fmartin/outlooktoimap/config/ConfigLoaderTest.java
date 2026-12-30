@@ -214,6 +214,31 @@ class ConfigLoaderTest {
     }
 
     @Test
+    void rejectsEmptySegmentsInSourceAndDestinationFolderPaths() {
+        for (String path : new String[] {"/", "///", "/Inbox", "Projects/", "Projects//2026",
+                "Outlook//Junk", "Projects/ /2026", " /Inbox"}) {
+            for (String field : new String[] {"source", "folder"}) {
+                String original = field.equals("source") ? "source: junkemail" : "folder: Junk";
+                String yaml = minimal("").replace(original, field + ": \"" + path + "\"");
+                assertThatThrownBy(() -> load(yaml))
+                        .as(field + ": " + path)
+                        .isInstanceOf(ConfigException.class)
+                        .hasMessageContaining("accounts[0].folders[0]." + field)
+                        .hasMessageContaining("non-blank path segments");
+            }
+        }
+    }
+
+    @Test
+    void acceptsNestedFolderPathsAndSpacesWithinNames() throws IOException {
+        Config config = load(minimal("").replace("source: junkemail", "source: Projects/2026 Reports")
+                .replace("folder: Junk", "folder: Outlook/Project Reports"));
+        Config.FolderMapping mapping = config.accounts().getFirst().folders().getFirst();
+        assertThat(mapping.source()).isEqualTo("Projects/2026 Reports");
+        assertThat(mapping.destinationFolder()).isEqualTo("Outlook/Project Reports");
+    }
+
+    @Test
     void rejectsUnknownSettingsSoTyposDoNotPassSilently() {
         assertThatThrownBy(() -> load(minimal("removeSourceAfterSinc: true\n")))
                 .isInstanceOf(ConfigException.class)

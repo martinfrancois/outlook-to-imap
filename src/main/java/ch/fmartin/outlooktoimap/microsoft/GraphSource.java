@@ -122,7 +122,13 @@ public final class GraphSource {
      * as {@code Projects/2026} is looked up one display name at a time, ignoring case.
      */
     public String resolveFolder(String source) {
-        String[] segments = source.split("/");
+        String[] segments = source.split("/", -1);
+        for (String segment : segments) {
+            if (segment.isBlank()) {
+                throw new FolderNotFoundException(
+                        "source must contain non-blank path segments separated by '/'; " + CORRECT_THE_SOURCE, null);
+            }
+        }
         String first = segments[0].toLowerCase(Locale.ROOT);
         String id = WELL_KNOWN_FOLDERS.contains(first) ? first : childFolder(null, segments[0], source);
         for (int i = 1; i < segments.length; i++) {

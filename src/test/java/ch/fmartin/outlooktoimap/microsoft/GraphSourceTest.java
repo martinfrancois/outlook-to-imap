@@ -31,6 +31,17 @@ import org.junit.jupiter.api.Test;
 
 class GraphSourceTest {
 
+    @Test
+    void rejectsFolderPathsWithEmptySegmentsBeforeCallingGraph() {
+        for (String path : new String[] {"", " ", "/", "/Inbox", "Projects/", "Projects//2026", "Projects/ /2026"}) {
+            assertThatThrownBy(() -> graph.source().resolveFolder(path))
+                    .as(path)
+                    .isInstanceOf(FolderNotFoundException.class)
+                    .hasMessageContaining("non-blank path segments");
+        }
+        assertThat(graph.server.getAllServeEvents()).isEmpty();
+    }
+
     private static final String FOLDER_GONE = "Microsoft says this folder no longer exists.";
 
     private final FakeGraph graph = new FakeGraph();
