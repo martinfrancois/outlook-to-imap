@@ -137,11 +137,8 @@ public final class ConfigLoader {
                 errors.add("monitoring.healthBindAddress must be a host name or IP address, got \"" + raw.healthBindAddress() + "\"");
             }
             String heartbeat = blankToNull(raw.heartbeatUrl());
-            if (heartbeat != null) {
-                String scheme = scheme(heartbeat);
-                if (!"https".equals(scheme) && !"http".equals(scheme)) {
-                    errors.add("monitoring.heartbeatUrl must be an http or https URL");
-                }
+            if (heartbeat != null && !isHttpUrl(heartbeat)) {
+                errors.add("monitoring.heartbeatUrl must be an http or https URL with a host");
             }
             return new Monitoring(port, bindAddress, heartbeat);
         }
@@ -288,11 +285,13 @@ public final class ConfigLoader {
             }
         }
 
-        private static String scheme(String url) {
+        private static boolean isHttpUrl(String url) {
             try {
-                return URI.create(url).getScheme();
+                URI uri = URI.create(url);
+                return ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
+                        && uri.getHost() != null && !uri.getHost().isBlank();
             } catch (IllegalArgumentException e) {
-                return null;
+                return false;
             }
         }
 

@@ -194,6 +194,26 @@ class ConfigLoaderTest {
     }
 
     @Test
+    void rejectsHeartbeatUrlsWithoutAnHttpHost() {
+        for (String url : new String[] {"https:/hc-ping.test/uuid", "https:///uuid", "https:uuid",
+                "ftp://example.test/ping", "https://", "https://bad host/ping"}) {
+            assertThatThrownBy(() -> load(minimal("monitoring:\n  heartbeatUrl: \"" + url + "\"\n")))
+                    .as(url)
+                    .isInstanceOf(ConfigException.class)
+                    .hasMessageContaining("monitoring.heartbeatUrl must be an http or https URL");
+        }
+    }
+
+    @Test
+    void acceptsHttpHeartbeatUrlsWithCaseInsensitiveSchemes() throws IOException {
+        for (String url : new String[] {"https://hc-ping.test/uuid", "HTTPS://hc-ping.test/uuid",
+                "HtTp://localhost:8081/ping", "https://[::1]/ping"}) {
+            assertThat(load(minimal("monitoring:\n  heartbeatUrl: \"" + url + "\"\n"))
+                    .monitoring().heartbeatUrl()).isEqualTo(url);
+        }
+    }
+
+    @Test
     void rejectsUnknownSettingsSoTyposDoNotPassSilently() {
         assertThatThrownBy(() -> load(minimal("removeSourceAfterSinc: true\n")))
                 .isInstanceOf(ConfigException.class)
