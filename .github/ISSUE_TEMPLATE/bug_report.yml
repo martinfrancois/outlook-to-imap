@@ -1,0 +1,32 @@
+name: Bug report
+description: Report something that doesn't work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Leave out passwords, refresh tokens, email addresses, mail subjects and other private data from config files and logs.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The configuration shape (sanitized) and steps that trigger the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Release or commit, operating system, Java or Docker/Podman version, IMAP server and database (SQLite or PostgreSQL).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Sanitized log lines around the failure.
+      render: text
