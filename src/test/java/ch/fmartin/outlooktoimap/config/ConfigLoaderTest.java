@@ -149,6 +149,83 @@ class ConfigLoaderTest {
     }
 
     @Test
+    void reportsEmptyAndMalformedYamlWithTheFileName() {
+        for (String yaml : new String[] {"", "accounts: ["}) {
+            assertThatThrownBy(() -> load(yaml))
+                    .isInstanceOfSatisfying(ConfigException.class, e -> assertThat(e.problems())
+                            .singleElement().asString().startsWith(directory.resolve("config.yaml") + ": "));
+        }
+        assertThatThrownBy(() -> load("null"))
+                .isInstanceOf(ConfigException.class)
+                .hasMessageContaining("config.yaml is empty");
+    }
+
+    @Test
+    void checksBothEndsOfTheHealthPortRange() throws IOException {
+        for (int port : new int[] {-1, 65536}) {
+            assertThatThrownBy(() -> load(minimal("monitoring:\n  healthPort: " + port + "\n")))
+                    .isInstanceOfSatisfying(ConfigException.class, e -> assertThat(e.problems()).containsExactly(
+                            "monitoring.healthPort must be between 0 and 65535, got " + port));
+        }
+        assertThat(load(minimal("monitoring:\n  healthPort: 65535\n")).monitoring().healthPort()).isEqualTo(65535);
+    }
+
+    @Test
+    void reportsMissingAndEmptySections() {
+        for (String yaml : new String[] {"{}", "destinations: {}\naccounts: []"}) {
+            assertThatThrownBy(() -> load(yaml))
+                    .isInstanceOfSatisfying(ConfigException.class, e -> assertThat(e.problems()).containsExactlyInAnyOrder(
+                            "destinations must name at least one IMAP server",
+                            "accounts must list at least one Microsoft account"));
+        }
+        for (String folders : new String[] {"", "    folders: []\n"}) {
+            String yaml = minimal("");
+            String account = yaml.substring(0, yaml.indexOf("    folders:")) + folders;
+            assertThatThrownBy(() -> load(account))
+                    .isInstanceOfSatisfying(ConfigException.class, e -> assertThat(e.problems()).containsExactly(
+                            "accounts[0].folders must list at least one folder to copy"));
+        }
+    }
+
+    @Test
+    void reportsTheLocationOfEachNullEntry() {
+        assertThatThrownBy(() -> load("""
+                destinations:
+                  fastmail: null
+                accounts:
+                  - null
+                  - name: hotmail
+                    email: me@hotmail.test
+                    clientId: app
+                    folders: [null]
+                """))
+                .isInstanceOfSatisfying(ConfigException.class, e -> assertThat(e.problems()).containsExactlyInAnyOrder(
+                        "destinations.fastmail is empty", "accounts[0] is empty", "accounts[1].folders[0] is empty"));
+    }
+
+    @Test
+    void rejectsDuplicateAccountNamesIgnoringCase() {
+        assertThatThrownBy(() -> load(minimal("") + """
+                  - name: Hotmail
+                    email: another@hotmail.test
+                    folders:
+                      - source: inbox
+                        destination: fastmail
+                        folder: Archive
+                """))
+                .isInstanceOfSatisfying(ConfigException.class, e -> assertThat(e.problems()).containsExactly(
+                        "accounts[1].name Hotmail is used twice"));
+    }
+
+    @Test
+    void accountTenantOverridesTheSharedTenant() throws IOException {
+        Config config = load(minimal("").replace("clientId: app", "clientId: app\n  tenant: organizations")
+                .replace("name: hotmail", "name: hotmail\n    tenant: account-tenant"));
+        assertThat(config.microsoft().tenant()).isEqualTo("organizations");
+        assertThat(config.accounts().getFirst().tenant()).isEqualTo("account-tenant");
+    }
+
+    @Test
     void reportsEveryProblemAtOnce() {
         assertThatThrownBy(() -> load("""
                 pollInterval: PT30S
