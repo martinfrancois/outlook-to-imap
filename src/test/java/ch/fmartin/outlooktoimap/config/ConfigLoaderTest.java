@@ -32,6 +32,31 @@ class ConfigLoaderTest {
     }
 
     @Test
+    void loadsTheShippedExampleWithItsRelativePasswordFile() throws IOException {
+        Path file = Files.copy(Path.of("examples", "config.yaml"), directory.resolve("config.yaml"));
+        Path password = directory.resolve("secrets/fastmail-app-password");
+        PrivateFiles.createDirectories(password.getParent());
+        Files.createFile(password);
+        PrivateFiles.restrict(password);
+        Files.writeString(password, "example-only\n");
+
+        Config config = ConfigLoader.load(file, java.util.Map.of());
+
+        assertThat(config.accounts()).extracting(Config.Account::name).containsExactly("hotmail", "live");
+        assertThat(config.accounts()).flatExtracting(Config.Account::folders).containsExactly(
+                new Config.FolderMapping("junkemail", "fastmail", "Outlook Junk", false),
+                new Config.FolderMapping("junkemail", "fastmail", "Live Junk", false));
+        assertThat(config.destinations()).containsOnlyKeys("fastmail");
+        Config.Destination fastmail = config.destinations().get("fastmail");
+        assertThat(fastmail.passwordFile()).isEqualTo(password);
+        assertThat(fastmail.security()).isEqualTo(Security.TLS);
+        assertThat(fastmail.port()).isEqualTo(993);
+        assertThat(config.pollInterval()).isEqualTo(Duration.ofHours(1));
+        assertThat(config.microsoft().tenant()).isEqualTo("consumers");
+        assertThat(config.database().url()).isEqualTo("jdbc:sqlite:" + directory.resolve("data/outlook-to-imap.db"));
+    }
+
+    @Test
     void appliesDefaults() throws IOException {
         Config config = load("""
                 microsoft:
