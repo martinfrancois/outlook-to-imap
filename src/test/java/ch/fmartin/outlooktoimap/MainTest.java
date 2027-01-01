@@ -2,10 +2,13 @@ package ch.fmartin.outlooktoimap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.fmartin.outlooktoimap.config.ConfigLoader;
+import ch.fmartin.outlooktoimap.store.Store;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -95,6 +98,30 @@ class MainTest {
     void helpListsTheCommands() {
         assertThat(run("--help")).isZero();
         assertThat(out.toString()).contains("authorize").contains("run").contains("once").contains("status");
+    }
+
+    @Test
+    void onceReturnsBusyWhenAnotherPollHoldsTheLease() {
+        try (Store store = Store.open(ConfigLoader.load(config).database())) {
+            Instant now = Instant.now();
+            assertThat(store.acquireLease("other", now, now.plusSeconds(900))).isTrue();
+            assertThat(run("--config", config.toString(), "once")).isEqualTo(Main.EXIT_BUSY);
+            assertThat(run("--config", config.toString(), "once", "--dry-run"))
+                    .isEqualTo(Main.EXIT_ACCOUNT_FAILED);
+            assertThat(out.toString()).contains("outlook-to-imap authorize hotmail");
+        }
+    }
+
+    @Test
+    void statusShowsAccountsThatHaveNeverBeenPolled() {
+        assertThat(run("--config", config.toString(), "status")).isZero();
+        assertThat(out.toString()).contains("hotmail: never polled");
+    }
+
+    @Test
+    void versionIdentifiesTheApplication() {
+        assertThat(run("--version")).isZero();
+        assertThat(out.toString()).startsWith("outlook-to-imap ");
     }
 
     private int run(String... args) {
