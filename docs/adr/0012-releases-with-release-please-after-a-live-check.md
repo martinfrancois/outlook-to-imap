@@ -62,6 +62,10 @@ What comes with it:
   that the jar's `Implementation-Version` equals the version, attests the jar, pushes and attests
   the multi-arch image, and only then publishes the draft
   ([ADR 0021](0021-release-integrity-with-sha3-and-attestations.md)).
+* The image of a release contains the jar that the workflow has just tested and attested. The input
+  `build-contexts` replaces the Dockerfile's stage `build` with a directory that holds this jar, so
+  the image build downloads nothing from Maven Central. Everywhere else, the Dockerfile still builds
+  the jar itself.
 * The ruleset "Required merge checks" is active on the default branch, `main`. Every change needs a
   pull request, with 0 approvals and every review thread resolved. Only squash and rebase merges
   are allowed, and the repository settings turn merge commits off too. The project merges by
@@ -183,3 +187,24 @@ Docker build stage the same Maven as CI. The warnings came back with Maven 3.10.
 [ADR 0019](0019-resolve-every-dependency-from-maven-central.md). The `build` check name and the
 ruleset were copied by hand from junkEmailMover's "Required merge checks" ruleset, so the owner's
 habits carry over.
+
+Before the release image took the tested jar, its build downloaded Maven and every dependency a
+second time. Maven Central answered 429 during release 3.0.0 on 2026-12-26, after the jar was on the
+draft release, and nothing was published
+([outlook-to-imap issue #101](https://github.com/martinfrancois/outlook-to-imap/issues/101)).
+
+### Recover a release that stopped halfway
+
+When the release job fails after release-please created the release, the tag exists, but the release
+is still a draft. The image is missing too, unless the job failed after pushing it. Running the
+failed job again doesn't help: release-please has already labeled the release pull request
+`autorelease: tagged`, reports no new release, and every publishing step is skipped. Once the cause
+is gone:
+
+1. Delete the draft release and keep its tag: `gh release delete v<version>`, without
+   `--cleanup-tag`.
+2. Put the release pull request back in line: `gh pr edit <number> --remove-label "autorelease: tagged" --add-label "autorelease: pending"`.
+3. Start the workflow on `main`: `gh workflow run release-please.yml --ref main`.
+
+release-please accepts the tag that already exists, and the workflow builds and publishes the
+release from it.
