@@ -112,6 +112,12 @@ jobs:
             type=semver,pattern={{major}},value=${{ steps.release.outputs.version }}
             type=raw,value=latest
 
+      # Laid out like the Dockerfile's build stage, which this directory replaces in the next step.
+      - name: Hand the tested jar to the image build
+        if: ${{ steps.release.outputs.release_created == 'true' }}
+        working-directory: release-source
+        run: install -D -m 644 target/outlook-to-imap.jar image/src/target/outlook-to-imap.jar
+
       # amd64 for servers, arm64 for a Raspberry Pi or an ARM VPS. The jar is the same on both;
       # sqlite-jdbc carries the native library for each.
       - name: Build and push the image
@@ -120,6 +126,8 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: release-source
+          # Without this line the image build downloads Maven and every dependency again, and a refused download leaves the release half published, see docs/adr/0012-releases-with-release-please-after-a-live-check.md
+          build-contexts: build=release-source/image
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
