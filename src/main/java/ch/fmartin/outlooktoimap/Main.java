@@ -34,7 +34,7 @@ import picocli.CommandLine.Spec;
         subcommands = CommandLine.HelpCommand.class)
 public final class Main {
 
-    /** Exit code when at least one account failed in a {@code once} poll. */
+    /** Exit code when an account failed or the {@code once} poll was interrupted. */
     static final int EXIT_ACCOUNT_FAILED = 1;
     /** Exit code for an invalid configuration file. */
     static final int EXIT_CONFIG = 2;

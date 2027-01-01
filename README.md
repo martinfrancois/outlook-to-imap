@@ -256,7 +256,7 @@ Version 1.0.0 has no attestation and a SHA-256 file instead.
 | --- | --- | --- |
 | `authorize <account>` | Signs one account in, see [Sign in](#sign-in). | 0 when saved |
 | `run` | Polls right away, then once per `pollInterval`, until stopped. The image runs this by default. | 143 after SIGTERM (`docker stop`), 130 after Ctrl-C |
-| `once` | Polls every account once and exits. For a manual check, a test, or an external scheduler such as a Kubernetes CronJob. | 0 all accounts fine, 1 an account failed, 3 another process was polling |
+| `once` | Polls every account once and exits. For a manual check, a test, or an external scheduler such as a Kubernetes CronJob. | 0 all accounts fine, 1 an account failed or the poll was interrupted, 3 another process was polling |
 | `once --dry-run` | Lists what a poll would copy and remove, and does neither. It records no receipts and moves no checkpoint, but it signs in, which saves the refreshed login, and it creates the database on first use. | as `once` |
 | `status` | Prints each account's last successful poll, last attempt, counts and last error. | 0 |
 
