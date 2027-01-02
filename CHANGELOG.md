@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.0.1](https://github.com/martinfrancois/outlook-to-imap/compare/v3.0.0...v3.0.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* allow --config after the subcommand ([#151](https://github.com/martinfrancois/outlook-to-imap/issues/151)) ([87aeb05](https://github.com/martinfrancois/outlook-to-imap/commit/87aeb056fda6a954b1bc4d6530807129ff029922))
+* **ci:** add build job timeout ([#149](https://github.com/martinfrancois/outlook-to-imap/issues/149)) ([5e4b023](https://github.com/martinfrancois/outlook-to-imap/commit/5e4b02332227e08b39890dae48afb75fde11553c))
+* **deps:** update dependency org.jdbi:jdbi3-core to v3.56.0 ([#103](https://github.com/martinfrancois/outlook-to-imap/issues/103)) ([72f6d68](https://github.com/martinfrancois/outlook-to-imap/commit/72f6d68cda9e5c06b184a980889b69321e9fa018))
+* keep the lease holder within 200 characters ([93153bc](https://github.com/martinfrancois/outlook-to-imap/commit/93153bc87af2e39e4cc22847891f465088c25104)), refs [#125](https://github.com/martinfrancois/outlook-to-imap/issues/125)
+* reject empty segments in folder paths ([#146](https://github.com/martinfrancois/outlook-to-imap/issues/146)) ([4ef7f03](https://github.com/martinfrancois/outlook-to-imap/commit/4ef7f0301354fc078d04357aec9bbc3f1963bebf)), refs [#119](https://github.com/martinfrancois/outlook-to-imap/issues/119)
+* serve only the exact /health path and support HEAD ([#150](https://github.com/martinfrancois/outlook-to-imap/issues/150)) ([01e3953](https://github.com/martinfrancois/outlook-to-imap/commit/01e3953980a050501dad9446f2d0db9dd30a4706)), refs [#121](https://github.com/martinfrancois/outlook-to-imap/issues/121)
+* validate heartbeat URL hosts and scheme casing ([#145](https://github.com/martinfrancois/outlook-to-imap/issues/145)) ([6868280](https://github.com/martinfrancois/outlook-to-imap/commit/68682801b4317cbf48db99044a40febe77c2bfc9)), refs [#118](https://github.com/martinfrancois/outlook-to-imap/issues/118)
+
+
+### Documentation
+
+* close the ADR status placeholder and fix the template wording ([#148](https://github.com/martinfrancois/outlook-to-imap/issues/148)) ([18fb2bf](https://github.com/martinfrancois/outlook-to-imap/commit/18fb2bf06c39a030650d24b70e0ae06196752dd4)), refs [#111](https://github.com/martinfrancois/outlook-to-imap/issues/111)
+* say once exits 1 when a poll is interrupted ([dd3e10c](https://github.com/martinfrancois/outlook-to-imap/commit/dd3e10c494e9d8f9c5df0b3abcf291439a976b89)), refs [#112](https://github.com/martinfrancois/outlook-to-imap/issues/112)
+
 ## [3.0.0](https://github.com/martinfrancois/outlook-to-imap/compare/v2.0.0...v3.0.0) (2026-12-26)
 
 
